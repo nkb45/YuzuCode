@@ -1,0 +1,6 @@
+{
+  "name": "YuzuCode",
+  "description": "Your Code. Your Workspace. A browser-based C++ IDE with a customizable docking interface and local-first project management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,783 @@
+YuzuCode — Complete Development Specification
+Version: 1.0
+Product: Browser-based C++ IDE
+Primary UI language: English
+Authentication: Not required
+Storage: Local-first
+Deployment target: Render
+Development goal: A complete, desktop-class C++ IDE in the browser.
+
+======================================================================
+1. PRODUCT OVERVIEW
+======================================================================
+
+Product name: YuzuCode
+Tagline: Your Code. Your Workspace.
+
+YuzuCode is a browser-based C++ development environment designed around flexibility, productivity, and customization. Its defining feature is a fully customizable docking interface that lets users freely arrange, resize, group, split, float, and organize application panels.
+
+Core principles:
+- Highly customizable interface and fully flexible docking.
+- Rich development and productivity tools.
+- Minimal, clean, matte visual design.
+- Lightweight, responsive editor.
+- No mandatory account or registration.
+- Local-first data management.
+- English-only interface.
+- Dark and Light themes.
+- Modular architecture that supports future expansion.
+
+Explicitly do NOT implement:
+- AI Assistant
+- Benchmarking functionality
+- Hidden test cases
+- User accounts or authentication
+- Subscription systems
+- Social features
+
+Do not add excluded features unless explicitly requested in a future specification.
+
+======================================================================
+2. TECHNOLOGY STACK
+======================================================================
+
+Frontend:
+- React
+- TypeScript
+- Vite
+- CodeMirror 6 (prioritize performance and responsiveness)
+- Tailwind CSS
+- Lucide icons
+- Zustand
+- IndexedDB for persistent local storage
+
+Docking:
+Evaluate mature libraries such as FlexLayout React and Golden Layout. Choose the library with the strongest support for floating panels, arbitrary docking, tab groups, nested splits, and layout persistence. Extend it or implement a dedicated docking layer if needed. Do not sacrifice required docking functionality to simplify implementation.
+
+Compiler infrastructure:
+Integrate an existing compilation service; do not attempt to write a C++ compiler from scratch. Use a Piston-compatible API as a possible initial integration and a Docker-based self-hosted execution service where suitable for production. Support GCC and Clang through an independent compiler adapter so the backend can be replaced without rewriting the frontend.
+
+Never execute arbitrary user code inside the frontend application server process. All compilation and execution must occur in an isolated sandbox with resource restrictions. If a compiler service is unavailable, show a clear connection error; never pretend compilation succeeded.
+
+======================================================================
+3. APPLICATION ARCHITECTURE
+======================================================================
+
+Use modular feature boundaries and reusable components. Suggested structure:
+
+yuzucode/
+  public/icons, public/assets
+  src/
+    app/ (App, Router, providers)
+    components/ (TopBar, ActivityBar, StatusBar, CommandPalette, Docking)
+    panels/ (Explorer, Editor, Search, Symbols, Outline, Problems, Output,
+             Terminal, Compiler, Debugger, Variables, CallStack, Watch,
+             MemoryViewer, ExecutionTime, Snippets, Templates, TestCases,
+             TestRunner, DiffViewer, History, Notes, Markdown, JSON,
+             Scratchpad)
+    features/ (file-system, compilation, testing, snippets, templates,
+               docking, themes, settings, keyboard)
+    services/ (compiler, storage, file-import, file-export)
+    stores/, hooks/, types/, utils/, styles/
+  server/
+    api/, compiler/, sandbox/
+  tests/
+  package.json
+  README.md
+
+This structure is a guide, not a rigid requirement. Maintain clear separation between features and avoid a monolithic application component.
+
+======================================================================
+4. MAIN UI STRUCTURE
+======================================================================
+
+The application consists of:
+1. Top Bar
+2. Activity Bar
+3. Side Panels
+4. Main Editor Area
+5. Bottom Panels
+6. Secondary Panels
+7. Status Bar
+8. Command Palette
+
+Every tool panel must integrate with the docking system.
+
+Top Bar:
+- YuzuCode logo
+- File, Edit, Selection, View, Run, Tools, Window, Help menus
+- Run and Stop actions
+- Compiler selection shortcut
+- Theme toggle
+Menu items must perform their corresponding actions. Keep the bar uncluttered.
+
+Activity Bar:
+- Default items: Explorer, Search, Snippets, Test Cases, Terminal, Settings
+- Icon-based navigation, tooltips, active-state indicator, optional labels
+- User-configurable visibility and ordering
+- Ability to hide the entire Activity Bar
+Do not put every feature in the Activity Bar.
+
+Side Panels can include File Explorer, Search, Symbol Explorer, Snippets, Test Cases, and Notes. Users must be able to move them anywhere in the workspace.
+
+Main Editor Area:
+- Multiple tabs and open files
+- Tab reordering and closing
+- Dirty-file indicators
+- Horizontal and vertical splits
+- Independent editor groups
+- Drag-and-drop tab movement
+- Context menus and editor-specific settings
+
+Default available bottom panels:
+- Output
+- Terminal
+- Problems
+- Test Cases
+- Test Results
+- Debug Console
+- Compiler
+These are independent panels, not permanently attached to the bottom.
+
+Status Bar:
+Show application status, compiler, C++ standard, character encoding, cursor position, indentation settings, error count, and warning count. Keep it compact.
+
+======================================================================
+5. FULLY FLEXIBLE DOCKING SYSTEM
+======================================================================
+
+This is the defining feature and must be treated as a first-class subsystem.
+
+Users must be able to:
+- Drag panels freely.
+- Dock panels to the top, bottom, left, or right of other panels.
+- Create nested horizontal and vertical splits.
+- Resize panels.
+- Create tab groups and move tabs between groups.
+- Detach panels into floating windows and reattach them.
+- Maximize and minimize individual panels.
+- Hide and restore panels.
+- Close and reopen panels.
+- Duplicate supported panels.
+
+Support both independent panel management and grouped management. Multiple panels in a tab group must retain their individual state.
+
+Floating panels:
+- Independent positions and adjustable sizes
+- Resizing, maximizing, minimizing, and closing
+- Docking back into the main workspace
+- Preserve internal state
+If browser restrictions prevent true desktop windows, implement floating panels within the application viewport. Do not rely on browser pop-up windows as the primary mechanism.
+
+Layout management:
+- Save, load, rename, delete, duplicate, and reset layouts
+- Export and import layouts
+- Maintain multiple layouts, e.g. Default, Coding, Testing, Debugging, and custom workspaces
+- Persist panel positions, dimensions, docking relationships, tab groups, active tabs, visibility, floating positions, and split ratios
+- Restore the selected layout when opening a workspace
+- Provide layout Undo and Redo; do not record every pointer movement as a separate history entry
+
+======================================================================
+6. PANEL REGISTRY
+======================================================================
+
+Register every panel through a centralized Panel Registry. Each definition includes:
+- Unique panel ID, display name, icon, and category
+- Default docking location and size
+- Minimum size
+- Whether multiple instances are supported
+- Whether it can float or be duplicated
+- State persistence behavior
+
+Adding a panel should not require rewriting the docking system.
+
+Required panels and tools:
+- Code Editor
+- File Explorer
+- Symbol Explorer
+- Search
+- Problems
+- Outline
+- Output
+- Terminal
+- Compiler
+- Debugger
+- Variables
+- Call Stack
+- Watch
+- Memory Viewer
+- Execution Time
+- Snippet Manager
+- Template Manager
+- Test Cases
+- Test Runner
+- Diff Viewer
+- History
+- Notes
+- Markdown Viewer
+- JSON Viewer
+- Scratchpad
+- Clipboard History
+- Color Theme Editor
+- Keyboard Shortcut Editor
+- Settings
+
+AI Assistant and Benchmark are excluded. Hidden Test Cases are excluded.
+
+======================================================================
+7. CODE EDITOR
+======================================================================
+
+Use CodeMirror 6. Prioritize performance over unnecessary visual effects.
+
+Features:
+- C++ syntax highlighting
+- Code completion and basic IntelliSense-like suggestions
+- Bracket matching and auto-closing brackets/quotes
+- Indentation and automatic indentation
+- Multiple cursors
+- Search and replace
+- Line numbers and current-line highlighting
+- Folding and word wrapping
+- Optional minimap only if efficient
+- Error and diagnostic markers
+- Context menus, Undo, and Redo
+- Multiple tabs and split editing
+- Keyboard shortcuts
+
+Customizable settings:
+- Font family, font size, line height
+- Tab size and indentation style
+- Word wrap, line numbers, minimap
+- Bracket guides and active-line highlighting
+- Auto-save and auto-formatting
+
+Support C++ syntax and basic language intelligence. Use a language server such as clangd where practical. Do not claim full IntelliSense if only basic completion is available.
+
+======================================================================
+8. FILE EXPLORER AND PROJECTS
+======================================================================
+
+File operations:
+- Create, rename, delete, move, copy, and duplicate files
+- Create folders
+- Expand/collapse folders
+- Drag-and-drop organization
+- Context menus, multiple open files, file icons, and file search
+
+Prioritize support for:
+.cpp, .cc, .cxx, .h, .hpp, .txt, .md, .json, .cmake, and CMakeLists.txt.
+
+Project operations:
+- New Project
+- Open Project
+- Close Project
+- Recent Projects
+- Import Project
+- Export Project
+- Open Folder
+
+Projects are stored locally. Support ZIP import and export.
+
+======================================================================
+9. COMPILER SYSTEM
+======================================================================
+
+Support GCC and Clang, and expose only standards actually supported by the selected compiler:
+- C++11
+- C++14
+- C++17
+- C++20
+- C++23
+
+Compiler options:
+- Compiler selection
+- Language standard
+- Optimization levels O0, O1, O2, O3
+- Custom compiler flags
+- Warning options
+- Debug information options
+- Include paths where supported
+
+Display compilation status, compiler output, errors, warnings, exit code, execution time, stdout, and stderr.
+
+Support multi-file projects containing C++ source and header files. Let users select the main source file.
+
+Create an independent compiler adapter. Compilation requests must support source files, stdin, stdout, stderr, diagnostics, exit codes, timeouts, memory limits, and multiple files.
+
+======================================================================
+10. EXECUTION ENVIRONMENT AND SECURITY
+======================================================================
+
+Provide:
+- Run, Stop, and Restart
+- Standard input
+- Standard output and standard error
+- Exit code
+- Execution and compilation timeouts
+- Memory limits
+- Clear output
+- Execution history
+
+Use asynchronous requests so the UI remains responsive.
+
+All user code must run in an isolated sandbox. Apply time, memory, CPU, process, network, filesystem, request-validation, and output-size restrictions. Never expose compiler-service credentials in frontend code. Never execute untrusted code without sandboxing.
+
+======================================================================
+11. TERMINAL
+======================================================================
+
+Implement a terminal panel with command input, command history, clear, scrollback, copy/paste, and multiple tabs if supported.
+
+A browser application cannot automatically provide unrestricted access to the user's operating-system shell. Initially implement a clearly scoped virtual project terminal. A real shell may only be added through a separately secured backend when explicitly supported. Never misrepresent a simulated terminal as a full system terminal.
+
+======================================================================
+12. DEBUGGING SYSTEM
+======================================================================
+
+Panels:
+- Debugger
+- Variables
+- Call Stack
+- Watch
+- Debug Console
+- Memory Viewer
+
+Features:
+- Start/stop debugging
+- Pause/continue
+- Step Over, Step Into, Step Out
+- Breakpoints and conditional breakpoints where supported
+- Variable and call-stack inspection
+- Watch expressions
+
+Use GDB or LLDB where available. If the compilation service does not support debugging, provide the UI architecture and clearly indicate that debugging is unavailable until a compatible backend is configured. Never fabricate debugger results.
+
+======================================================================
+13. PROBLEMS AND DIAGNOSTICS
+======================================================================
+
+Display compilation errors, compiler warnings, and language-server diagnostics with file, line, and column information.
+
+Allow filtering errors/warnings, sorting by file, navigating to the corresponding code by clicking an issue, and clearing or refreshing diagnostics. Use consistent severity indicators.
+
+======================================================================
+14. PRODUCTIVITY FEATURES
+======================================================================
+
+Snippet Manager:
+- Create, edit, delete, categorize, tag, search, favorite, preview, and insert snippets
+- Insertion shortcuts and placeholders
+- Folder organization
+- Import/export
+- Local persistence
+Example: typing "seg" can suggest a saved segment-tree snippet.
+
+Template Manager:
+- Create, edit, delete, categorize, search, preview, and use templates to create files
+- Import/export
+- Include useful starter templates
+
+Test Cases:
+- Create, rename, delete, duplicate, and group test cases
+- Edit input and expected output
+- Enable/disable cases
+- Run individual or all enabled cases
+- No hidden test cases
+
+Test Runner:
+- Run all enabled, selected, or individual tests
+- Show progress, status, execution time, actual output, expected output
+- Navigate to failed tests
+Statuses: AC (Accepted), WA (Wrong Answer), TLE (Time Limit Exceeded), RE (Runtime Error), CE (Compilation Error)
+
+Output comparison / Diff Viewer:
+- Exact match
+- Ignore trailing whitespace
+- Ignore leading/trailing whitespace
+- Ignore repeated whitespace
+- Ignore line-ending differences
+- Floating-point tolerance
+Show expected and actual output side by side or as a unified diff; clearly highlight differences.
+
+History:
+Maintain local history for code versions, compilation attempts, execution results, and test results. Allow inspection and restoration. Avoid unlimited storage; provide configurable retention and cleanup.
+
+Notes:
+Create, edit, delete, rename, organize, and search notes. Save automatically.
+
+Markdown Viewer:
+Render Markdown documents.
+
+JSON Viewer:
+Syntax highlighting, pretty printing, collapsible structures, validation, and error reporting.
+
+Scratchpad:
+A lightweight temporary text/code workspace independent of normal project files.
+
+======================================================================
+15. ADDITIONAL UTILITIES
+======================================================================
+
+Implement:
+- Clipboard History
+- Search and Replace
+- Keyboard Shortcut Editor
+- Color Theme Editor
+- Settings Search
+- File Import and Export
+- Layout Import and Export
+
+Clipboard history must remain local and must not collect clipboard contents without explicit user interaction.
+
+======================================================================
+16. COMMAND PALETTE
+======================================================================
+
+Implement a global Command Palette, default shortcut Ctrl+Shift+P.
+
+It must search commands and panels, open tools, change themes, execute actions, change layouts, search settings, and show shortcuts.
+
+Example commands:
+Open Explorer, Open Snippets, Open Test Cases, Open Terminal, Open Problems, Run Program, Stop Program, Run All Tests, Split Editor, Toggle Theme, Save Layout, Load Layout, Reset Layout, Open Settings.
+
+Register commands centrally and keep the system extensible.
+
+======================================================================
+17. KEYBOARD SHORTCUTS
+======================================================================
+
+Suggested defaults:
+- Ctrl+S: Save
+- Ctrl+Shift+S: Save As / Export
+- Ctrl+O: Open Project
+- Ctrl+N: New File
+- Ctrl+P: Quick Open
+- Ctrl+Shift+P: Command Palette
+- Ctrl+F: Find
+- Ctrl+H: Replace
+- Ctrl+Z: Undo
+- Ctrl+Y: Redo
+- Ctrl+Enter: Run Program
+- Ctrl+Shift+B: Build
+- Ctrl+`: Toggle Terminal
+- Ctrl+W: Close Active Tab
+- Ctrl+Tab: Switch Tabs
+
+Allow customization. Handle Windows, macOS, and Linux differences and avoid conflicts with browser-reserved shortcuts.
+
+======================================================================
+18. SETTINGS
+======================================================================
+
+Provide searchable settings categories:
+
+Appearance: theme, accent color, font, UI density, panel appearance, icons.
+Editor: font size/family, indentation, word wrap, minimap, auto-save, auto-formatting.
+Layout: docking behavior, default layout, panel visibility, floating behavior, restoration.
+Compiler: default compiler, C++ standard, optimization, compiler options.
+Execution: timeout, memory limits, output limits.
+Testing: comparison mode and test execution behavior.
+Files: auto-save, project settings, import/export behavior.
+Storage: usage, backup, restore, export/import all data.
+Keyboard: shortcut management and reset.
+
+======================================================================
+19. VISUAL DESIGN SYSTEM
+======================================================================
+
+Design direction: simple, modern, minimal, matte, professional, and comfortable for long coding sessions. Avoid excessive gradients, strong shadows, glossy effects, unnecessary decoration, and excessive rounded cards.
+
+Dark theme:
+- Main background #17191F
+- Secondary background #1E2128
+- Panel background #252932
+- Elevated surface #303640
+- Border #353A43
+- Primary text #E6E8EC
+- Secondary text #A3A9B3
+- Accent #A3D977
+- Error #E47777
+- Warning #E5BD72
+- Success #91C985
+
+Light theme:
+- Main background #F5F4EF
+- Secondary background #EFEEE8
+- Panel background #FFFFFF
+- Elevated surface #E9E8E1
+- Border #DDDCD4
+- Primary text #292C26
+- Secondary text #74786F
+- Accent #789E4F
+- Error #C84F4F
+- Warning #B88732
+- Success #568B4C
+
+Use matte surfaces, subtle borders, minimal shadows, small corner radii, consistent spacing, clear typography, restrained accent colors, and subtle transitions.
+
+Typography:
+- Inter for UI
+- JetBrains Mono for code
+- Noto Sans where appropriate
+
+Use Lucide icons consistently. Support Yuzu Dark, Yuzu Light, and System preference. Theme changes must be immediate and persist locally.
+
+======================================================================
+20. STARTUP SCREEN
+======================================================================
+
+Always show a Start Screen on startup. Do not automatically open the previous workspace as the initial behavior.
+
+Include:
+- YuzuCode branding
+- New Project
+- Open Project
+- Import Project
+- Recent Projects
+- Open Folder
+- Settings
+- Theme selection
+
+Store recent projects locally. If none exist, show a welcoming empty state with a clear New Project action. Match the IDE visual design.
+
+======================================================================
+21. LOCAL STORAGE AND DATA MANAGEMENT
+======================================================================
+
+No account or login is required. Use IndexedDB as the primary persistent store.
+
+Suggested collections:
+Projects, Files, Workspace Settings, Layouts, Snippets, Templates, Test Cases, Notes, History, Application Settings.
+
+Requirements:
+- Automatic persistence
+- Recovery where possible
+- Storage usage information
+- Data export/import
+- Backup and restore
+- Data versioning and migrations
+
+Provide Export All Data, Import All Data, Export/Import Project, Snippets, Templates, and Layout. Use ZIP for project exports and a documented JSON format for structured application data.
+
+Never assume browser storage is permanent. Clearly communicate that clearing browser data or storage eviction can remove local projects unless the user has exported a backup. Browser IndexedDB data belongs to that browser/profile and is not shared server-side.
+
+======================================================================
+22. INTERNATIONALIZATION
+======================================================================
+
+The initial release is English-only. All UI text must be English. Use a centralized localization structure so other languages can be added later; do not scatter UI strings throughout the codebase.
+
+======================================================================
+23. RESPONSIVE BEHAVIOR
+======================================================================
+
+Prioritize desktop browsers, then laptops and tablets where practical. Optimize docking for large screens. On narrow screens, allow panel switching, avoid unusably small editor areas, provide responsive navigation, and preserve access to essential actions. Mobile is not the primary target.
+
+======================================================================
+24. PERFORMANCE
+======================================================================
+
+Ensure fast initial loading, responsive editing, smooth docking/resizing, efficient state updates, lazy loading of infrequently used panels, minimal unnecessary rerenders, debounced expensive searches, efficient IndexedDB access, and virtualization for large lists where appropriate.
+
+Do not sacrifice performance for unnecessary animation. Keep the app responsive with many panels open.
+
+======================================================================
+25. ERROR HANDLING
+======================================================================
+
+Handle compilation/execution failures, compiler-service unavailability, storage errors, import/export errors, invalid project data, invalid JSON, failed layout restoration, and file-operation failures.
+
+Use understandable messages. Do not silently discard user data. Confirm destructive actions where appropriate.
+
+======================================================================
+26. DEVELOPMENT MILESTONES
+======================================================================
+
+Build the complete product through these milestones; milestones are not permission to permanently omit advanced functionality.
+
+1. Foundation: project setup, themes, application shell, Start Screen, bars, Panel Registry.
+2. Docking: free docking, floating, nested splits, tab groups, resizing, persistence, import/export, history.
+3. Editor and files: CodeMirror 6, File Explorer, projects, tabs, split editor, search, highlighting, diagnostics.
+4. Compilation/execution: compiler adapter, GCC/Clang, settings, standards, stdin/output, sandboxing.
+5. Productivity: snippets, templates, test cases, runner, diff, history, notes, scratchpad, Markdown, JSON.
+6. Advanced tools: debugger integration, variables, call stack, watch, memory viewer, execution time, terminal, symbols, outline, problems.
+7. Settings and polish: settings, shortcuts, Command Palette, clipboard history, theme editor, import/export, performance, accessibility, error handling.
+8. QA and release: functional, docking, storage, compiler, cross-browser, performance, security tests, production build, documentation.
+
+Keep the application working after every milestone. Verify each feature, its docking integration, persistence, and appearance in both themes before moving on.
+
+======================================================================
+27. QUALITY ASSURANCE
+======================================================================
+
+Docking:
+- Every registered panel opens, moves, groups, splits, floats, and resizes.
+- Layouts save, restore, survive reloads, and recover gracefully from invalid data.
+
+Editor:
+- File creation/editing, tabs, split editing, search, highlighting, save/autosave work.
+- Large files do not unnecessarily freeze the UI.
+
+Compiler:
+- GCC and Clang work.
+- Standards are selectable where supported.
+- Errors display correctly.
+- stdin/stdout, runtime errors, timeouts, and sandbox restrictions work.
+
+Testing:
+- Cases can be created, edited, deleted, and run individually or in groups.
+- Expected/actual output comparison works.
+- Disabled tests are skipped.
+- Hidden test cases do not exist.
+
+Storage:
+- Projects, settings, snippets, tests, and layouts persist.
+- Backup and restore work.
+
+UI:
+- Dark and Light themes, Start Screen, menus, Command Palette, and all controls work.
+- No broken buttons, nonfunctional controls, or major layout overflow.
+
+======================================================================
+28. IMPLEMENTATION RULES FOR THE AI DEVELOPMENT AGENT
+======================================================================
+
+These rules are authoritative:
+1. Build a real working application, not a static mockup.
+2. Do not create decorative buttons with no functionality.
+3. Do not use placeholder interactions for required features.
+4. Do not omit specified features.
+5. Prioritize docking architecture.
+6. Keep the codebase modular and use TypeScript.
+7. Avoid unnecessary dependencies.
+8. Prioritize editor and UI performance.
+9. Use local storage without registration.
+10. Implement real compiler integration.
+11. Never execute untrusted C++ without sandboxing.
+12. Never fake compiler, debugger, or test results.
+13. Keep all UI text English.
+14. Implement Dark and Light themes.
+15. Keep the design minimal and matte.
+16. Persist important application state.
+17. Include error handling and documentation.
+
+Do not generate the whole application as one enormous component. Implement reusable components and independent feature modules. Test features as they are completed. If a requirement cannot be implemented with the selected technology, explain the limitation and provide the closest functional alternative; do not silently remove it.
+
+======================================================================
+29. RENDER DEPLOYMENT AND HOSTING
+======================================================================
+
+Render is the designated hosting platform for the initial release:
+https://render.com/
+
+The project must be prepared for deployment to Render and include clear deployment documentation.
+
+Deployment requirements:
+- Support deployment as a Render Web Service.
+- If appropriate, the frontend may be deployed separately as a Render Static Site, but document the architecture and configuration.
+- Prefer a straightforward initial deployment in which the frontend and backend are served by one Render Web Service, unless the chosen architecture requires separation.
+- Ensure the production build and server startup commands work in Render's environment.
+- Support Render-provided PORT environment configuration.
+- Include a health-check endpoint for the backend.
+- Configure production routing so the frontend application and backend API work correctly.
+- Include graceful server shutdown and production error handling.
+- Do not commit secrets, API keys, credentials, or private environment files.
+- Include a complete .env.example containing variable names and safe placeholder values only.
+- Ensure .gitignore excludes node_modules, build artifacts, local environment files, logs, temporary files, and other generated data.
+- Document required environment variables and Render service settings.
+- Provide a production build command and a production start command.
+- Include a README with step-by-step Render deployment instructions and troubleshooting guidance.
+
+Suggested environment variables (adapt to the implementation):
+- NODE_ENV
+- PORT
+- COMPILER_API_URL
+- Any required compiler-service credentials
+
+Never expose compiler-service credentials in frontend bundles or commit them to source control.
+
+Compiler deployment and isolation:
+- Treat the compiler/execution service as a separate, isolated component.
+- It may be deployed as a separate service only if the selected Render runtime and deployment configuration can satisfy the sandbox's security and resource-isolation requirements.
+- Do not assume that a normal web-service process is a secure sandbox.
+- If Render cannot provide the required isolation for arbitrary C++ execution, use a suitable external or separately hosted sandbox provider.
+- Make the compiler endpoint configurable through environment variables so the compiler service can be replaced without rewriting the application.
+- Never run arbitrary user programs inside the main application server process.
+- Document the compiler service's deployment requirements, connection configuration, and failure behavior.
+
+Data and hosting separation:
+- User projects, settings, layouts, snippets, test cases, and notes remain in the user's browser's IndexedDB by default.
+- Render hosting does not turn browser-local project data into shared server storage.
+- Do not store private user project data on the server unless a future feature explicitly requires it and the user is informed.
+- Explain local-storage backup limitations and encourage users to export backups.
+
+README deployment guide must cover:
+1. Create or connect the source repository.
+2. Connect the repository to Render.
+3. Select the appropriate service type.
+4. Configure build and start commands.
+5. Add environment variables.
+6. Configure health checks where applicable.
+7. Deploy and inspect build/runtime logs.
+8. Open the deployed URL and verify the application.
+9. Verify frontend-to-backend communication and compiler-service connectivity.
+10. Troubleshoot common deployment and environment configuration errors.
+
+Render deployment Definition of Done:
+- Production build completes successfully.
+- The application starts correctly on Render.
+- The deployed URL loads the Start Screen.
+- Frontend and backend API communicate correctly.
+- Compiler integration connects to the configured isolated service, or displays a clear unavailable state.
+- No development-only configuration is required.
+- No secrets are exposed in client code or repository files.
+- Deployment instructions are complete and reproducible.
+
+Do not claim deployment is complete until the deployed production URL has been tested.
+
+======================================================================
+30. DEFINITION OF DONE
+======================================================================
+
+YuzuCode Version 1.0 is complete when:
+- It runs in a web browser and is deployed to Render.
+- Users can start without logging in.
+- The Start Screen works.
+- Projects can be created and reopened.
+- The docking system supports unrestricted practical panel arrangements.
+- Panels can be grouped and managed independently.
+- Layouts save and restore.
+- CodeMirror 6 provides a functional C++ editor.
+- GCC and Clang compilation work through a real backend.
+- Programs execute securely in an isolated environment.
+- All specified productivity panels work.
+- Test cases can be created and executed.
+- Snippets can be managed and inserted.
+- Settings work.
+- Dark and Light themes work.
+- Local persistence, import, export, backup, and restore work.
+- Render production deployment works.
+- Frontend, backend, and compiler-service integration work as configured.
+- No major functionality is represented by a nonfunctional placeholder.
+
+The final product should feel like a complete desktop-class C++ IDE running in the browser.
+
+======================================================================
+31. FINAL PRODUCT IDENTITY
+======================================================================
+
+Name: YuzuCode
+Tagline: Your Code. Your Workspace.
+Core identity: A powerful, customizable, browser-based C++ IDE built around complete workspace freedom.
+Design philosophy: Simple on the surface. Powerful underneath.
+Primary differentiator: A fully flexible docking system combined with a comprehensive collection of development and productivity tools.
+Target experience: Users can build their ideal C++ development environment without being forced into a predefined layout.
+
+======================================================================
+END OF SPECIFICATION
+======================================================================
+
+AI DEVELOPMENT AGENT — FINAL INSTRUCTION
+
+Use this document as the single authoritative specification for YuzuCode Version 1.0. Implement the application according to these requirements. Make reasonable technical decisions where details are unspecified. Prioritize functional completeness, maintainability, security, performance, and user experience. Render is the designated initial hosting platform. Do not silently omit requirements or substitute nonfunctional mockups for working features.

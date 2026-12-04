@@ -1,0 +1,182 @@
+@import "tailwindcss";
+@import "flexlayout-react/style/light.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --yuzu-bg-main: #f5f4ef;
+  --yuzu-bg-secondary: #efeee8;
+  --yuzu-bg-panel: #ffffff;
+  --yuzu-bg-elevated: #e9e8e1;
+  --yuzu-border: #dddcd4;
+  --yuzu-text-primary: #292c26;
+  --yuzu-text-secondary: #74786f;
+  --yuzu-accent: #789e4f;
+  --yuzu-accent-contrast: #ffffff;
+  --yuzu-error: #c84f4f;
+  --yuzu-warning: #b88732;
+  --yuzu-success: #568b4c;
+
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* FlexLayout Light Theme Mapping */
+  --flexlayout-color-text: var(--yuzu-text-primary);
+  --flexlayout-color-background: var(--yuzu-bg-main);
+  --flexlayout-color-base: var(--yuzu-bg-panel);
+  --flexlayout-color-1: var(--yuzu-bg-secondary);
+  --flexlayout-color-2: var(--yuzu-bg-elevated);
+  --flexlayout-color-3: #e1dfd6;
+  --flexlayout-color-4: #d6d4ca;
+  --flexlayout-color-5: #cbc9be;
+  --flexlayout-color-6: #c0beb2;
+  --flexlayout-color-tabset-background: var(--yuzu-bg-secondary);
+  --flexlayout-color-tabset-background-selected: var(--yuzu-bg-elevated);
+  --flexlayout-color-tabset-divider-line: var(--yuzu-border);
+  --flexlayout-color-tab-content: var(--yuzu-bg-panel);
+  --flexlayout-color-tab-selected: var(--yuzu-text-primary);
+  --flexlayout-color-tab-selected-background: var(--yuzu-bg-panel);
+  --flexlayout-color-tab-unselected: var(--yuzu-text-secondary);
+  --flexlayout-color-tab-unselected-background: transparent;
+  --flexlayout-color-border-background: var(--yuzu-bg-secondary);
+  --flexlayout-color-border-divider-line: var(--yuzu-border);
+  --flexlayout-color-splitter: var(--yuzu-border);
+  --flexlayout-color-splitter-hover: var(--yuzu-accent);
+  --flexlayout-color-splitter-drag: var(--yuzu-accent);
+  --flexlayout-color-drag1: var(--yuzu-accent);
+  --flexlayout-color-drag1-background: rgba(120, 158, 79, 0.14);
+  --flexlayout-color-drag2: var(--yuzu-accent);
+  --flexlayout-color-drag2-background: rgba(120, 158, 79, 0.1);
+  --flexlayout-color-focus: var(--yuzu-accent);
+  --flexlayout-color-icon: var(--yuzu-text-secondary);
+  --flexlayout-color-overflow: var(--yuzu-text-secondary);
+  --flexlayout-color-toolbar-button-hover: var(--yuzu-bg-elevated);
+  --flexlayout-color-popup-border: var(--yuzu-border);
+  --flexlayout-color-popup-unselected: var(--yuzu-text-primary);
+  --flexlayout-color-popup-unselected-background: var(--yuzu-bg-panel);
+  --flexlayout-color-popup-selected: var(--yuzu-text-primary);
+  --flexlayout-color-popup-selected-background: var(--yuzu-bg-elevated);
+  --flexlayout-splitter-size: 4px;
+  --flexlayout-font-family: var(--font-sans);
+  --flexlayout-font-size: 12px;
+}
+
+.dark {
+  --yuzu-bg-main: #17191f;
+  --yuzu-bg-secondary: #1e2128;
+  --yuzu-bg-panel: #252932;
+  --yuzu-bg-elevated: #303640;
+  --yuzu-border: #353a43;
+  --yuzu-text-primary: #e6e8ec;
+  --yuzu-text-secondary: #a3a9b3;
+  --yuzu-accent: #a3d977;
+  --yuzu-accent-contrast: #17191f;
+  --yuzu-error: #e47777;
+  --yuzu-warning: #e5bd72;
+  --yuzu-success: #91c985;
+
+  --flexlayout-color-text: var(--yuzu-text-primary);
+  --flexlayout-color-background: var(--yuzu-bg-main);
+  --flexlayout-color-base: var(--yuzu-bg-panel);
+  --flexlayout-color-1: var(--yuzu-bg-secondary);
+  --flexlayout-color-2: var(--yuzu-bg-elevated);
+  --flexlayout-color-3: #363d49;
+  --flexlayout-color-4: #3e4654;
+  --flexlayout-color-5: #485161;
+  --flexlayout-color-6: #525c6e;
+  --flexlayout-color-tabset-background: var(--yuzu-bg-secondary);
+  --flexlayout-color-tabset-background-selected: #232730;
+  --flexlayout-color-tabset-divider-line: var(--yuzu-border);
+  --flexlayout-color-tab-content: var(--yuzu-bg-panel);
+  --flexlayout-color-tab-selected: var(--yuzu-text-primary);
+  --flexlayout-color-tab-selected-background: var(--yuzu-bg-panel);
+  --flexlayout-color-tab-unselected: var(--yuzu-text-secondary);
+  --flexlayout-color-tab-unselected-background: transparent;
+  --flexlayout-color-border-background: var(--yuzu-bg-secondary);
+  --flexlayout-color-border-divider-line: var(--yuzu-border);
+  --flexlayout-color-splitter: var(--yuzu-border);
+  --flexlayout-color-splitter-hover: var(--yuzu-accent);
+  --flexlayout-color-splitter-drag: var(--yuzu-accent);
+  --flexlayout-color-drag1: var(--yuzu-accent);
+  --flexlayout-color-drag1-background: rgba(163, 217, 119, 0.14);
+  --flexlayout-color-drag2: var(--yuzu-accent);
+  --flexlayout-color-drag2-background: rgba(163, 217, 119, 0.1);
+  --flexlayout-color-focus: var(--yuzu-accent);
+  --flexlayout-color-icon: var(--yuzu-text-secondary);
+  --flexlayout-color-overflow: var(--yuzu-text-secondary);
+  --flexlayout-color-toolbar-button-hover: var(--yuzu-bg-elevated);
+  --flexlayout-color-popup-border: var(--yuzu-border);
+  --flexlayout-color-popup-unselected: var(--yuzu-text-primary);
+  --flexlayout-color-popup-unselected-background: var(--yuzu-bg-elevated);
+  --flexlayout-color-popup-selected: var(--yuzu-text-primary);
+  --flexlayout-color-popup-selected-background: #3b424f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--yuzu-bg-main);
+  color: var(--yuzu-text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Matte FlexLayout refinements */
+.flexlayout__tabset_tabbar_outer {
+  height: 32px !important;
+  min-height: 32px !important;
+  border-bottom: 1px solid var(--yuzu-border);
+}
+
+.flexlayout__tab_button {
+  padding: 4px 10px !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border-right: 1px solid var(--yuzu-border);
+  font-size: 12px !important;
+  font-weight: 500;
+}
+
+.flexlayout__tab_button--selected {
+  box-shadow: inset 0 2px 0 var(--yuzu-accent);
+}
+
+.flexlayout__splitter {
+  transition: background-color 140ms ease;
+}
+
+.flexlayout__tab {
+  overflow: hidden;
+  background-color: var(--yuzu-bg-panel);
+}
+
+/* Thin matte scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--yuzu-border);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--yuzu-text-secondary);
+}
